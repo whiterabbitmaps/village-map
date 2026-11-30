@@ -123,6 +123,8 @@ input[type=text],input[type=email],input[type=password],textarea,select{border-r
 .catgrid button[aria-pressed="true"]{background:var(--ink);color:var(--cream)}
 .plbl{white-space:nowrap;pointer-events:none;z-index:1;font-family:Shrikhand,"Cooper Black",Georgia,serif;font-weight:400;color:var(--ink);letter-spacing:.02em;line-height:1;text-shadow:0 0 3px #ead3a6,0 0 3px #ead3a6,0 0 3px #ead3a6,0 0 4px #ead3a6}
 .pin{z-index:3}
+.odot{width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.odot i{display:block;width:11px;height:11px;border-radius:50%;background:rgba(150,110,70,.38);border:2px solid rgba(110,75,45,.55)}
 </style>
 </head>
 <body>
@@ -206,6 +208,7 @@ function distKm(a,b,c,d){
 
 /* ---------- state ---------- */
 var user=null,isAdmin=false,places=[],photos={},markers=[];
+var osmOn=false,osmDots={},osmCache={},osmT=null,prefill=null;
 var fCat="",fInd=false,fPend=false,adding=false,tempMarker=null,tempLL=null,here=null;
 
 /* ---------- layout ---------- */
@@ -473,6 +476,7 @@ function drawChips(){
   var box=$("chips"),list=[];
   list.push({t:"All",on:!fCat&&!fInd&&!fPend,f:function(){fCat="";fInd=false;fPend=false}});
   if(isAdmin){var n=places.filter(function(p){return p.status==="pending"}).length;list.push({t:"⏳ Waiting ("+n+")",on:fPend,f:function(){fPend=!fPend}})}
+  if(isAdmin)list.push({t:"🔍 Unreviewed",on:osmOn,f:function(){osmOn=!osmOn;if(osmOn&&map.getZoom()<15.5){toast("Zoom in to street level to see them")}else if(osmOn){osmLoad()}}});
   list.push({t:"★ Independent only",on:fInd,f:function(){fInd=!fInd}});
   CATS.forEach(function(c){list.push({t:c.icon+" "+c.label,on:fCat===c.id,f:function(){fCat=(fCat===c.id)?"":c.id}})});
   box.replaceChildren.apply(box,list.map(function(x){
@@ -495,12 +499,80 @@ function draw(){
     el.addEventListener("click",function(ev){ev.stopPropagation();if(!adding&&!moving)openPlace(p)});
     var mk=new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([p.lng,p.lat]).addTo(map);mk._pid=p.id;markers.push(mk);
   });
+  drawOsm();
 }
 function showTemp(){
   if(tempMarker)tempMarker.remove();
   var el=h("div",{class:"pin temp"},[h("div",{class:"pw"},[h("div",{class:"tail"}),h("div",{class:"ring",text:"📍"})])]);
   tempMarker=new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat(tempLL).addTo(map);
 }
+
+
+/* ---------- unreviewed places from OpenStreetMap (owner only) ---------- */
+var OSM_CAT={cafe:"cafes",restaurant:"food",fast_food:"food",pub:"food",bar:"food",ice_cream:"food",bakery:"cafes",coffee:"cafes",
+ books:"books",second_hand:"vintage",charity:"vintage",antiques:"vintage",hairdresser:"hair",barber:"hair",beauty:"hair",
+ greengrocer:"groceries",deli:"groceries",butcher:"groceries",convenience:"groceries",farm:"groceries",health_food:"groceries",
+ florist:"plants",garden_centre:"plants",bicycle:"cycling",outdoor:"camping",place_of_worship:"church",massage:"wellbeing"};
+var OSM_SKIP={supermarket:1,department_store:1,mobile_phone:1,estate_agent:1,bank:1,car:1,car_repair:1,vacant:1,yes:1,bookmaker:1,pawnbroker:1,betting:1,money_lender:1,tobacco:1,e_cigarette:1,vacuum_cleaner:1,locksmith:1};
+function osmKind(t){
+  var k=t.shop||t.amenity||t.craft||"";
+  if(t.amenity==="place_of_worship"&&t.religion&&t.religion!=="christian")return null;
+  if(OSM_SKIP[k])return null;
+  return k;
+}
+function osmFetch(b){
+  var q='[out:json][timeout:20];(nw["shop"]["name"]('+b+');nw["amenity"~"^(cafe|restaurant|pub|bar|fast_food|ice_cream|place_of_worship)$"]["name"]('+b+'););out center 500;';
+  function go(url){return fetch(url,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}}).then(function(r){if(!r.ok)throw new Error("osm "+r.status);return r.json()})}
+  return go("https://overpass-api.de/api/interpreter").catch(function(){return go("https://overpass.kumi.systems/api/interpreter")});
+}
+function osmNear(la,lo,nm){
+  nm=nm.toLowerCase();
+  for(var i=0;i<places.length;i++){var p=places[i];
+    if(p.name&&p.name.toLowerCase()===nm)return true;
+    if(Math.abs(p.lat-la)<.0003&&Math.abs(p.lng-lo)<.0004&&distKm(la,lo,p.lat,p.lng)<.035)return true}
+  return false;
+}
+function osmLoad(){
+  if(!osmOn||!isAdmin||map.getZoom()<15.5)return;
+  var bd=map.getBounds(),r=function(x){return Math.round(x*200)/200};
+  var key=[r(bd.getSouth()),r(bd.getWest()),r(bd.getNorth()),r(bd.getEast())].join(",");
+  if(osmCache[key])return;osmCache[key]=1;
+  osmFetch(key).then(function(j){
+    (j.elements||[]).forEach(function(e){
+      var t=e.tags||{},la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);
+      if(!t.name||la==null||lo==null||t.brand||t["brand:wikidata"])return;
+      var k=osmKind(t);if(k===null)return;
+      osmDots[e.type+e.id]={id:e.type+e.id,name:t.name,lat:la,lng:lo,kind:k||"shop",cat:OSM_CAT[k]||"other",ig:t["contact:instagram"]||t.instagram||""};
+    });
+    drawOsm();
+  }).catch(function(){delete osmCache[key];toast("Couldn't load unreviewed places. Try again in a moment.")});
+}
+var osmMk=[];
+function drawOsm(){
+  osmMk.forEach(function(m){m.remove()});osmMk=[];
+  if(!osmOn||!isAdmin||map.getZoom()<15.5)return;
+  var bd=map.getBounds().toArray(),n=0;
+  Object.keys(osmDots).forEach(function(id){
+    var d=osmDots[id];
+    if(n>300||d.lng<bd[0][0]||d.lng>bd[1][0]||d.lat<bd[0][1]||d.lat>bd[1][1])return;
+    if(osmNear(d.lat,d.lng,d.name))return;
+    n++;
+    var el=h("div",{class:"odot",role:"button","aria-label":d.name},[h("i")]);
+    el.addEventListener("click",function(ev){ev.stopPropagation();if(!adding&&!moving)openOsm(d)});
+    osmMk.push(new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([d.lng,d.lat]).addTo(map));
+  });
+}
+function openOsm(d){
+  var c=catOf(d.cat);
+  openSheet(d.name,[
+    h("p",{class:"mut",text:"Not reviewed yet · "+d.kind.replace(/_/g," ")+" · "+c.icon+" "+c.label}),
+    h("p",{class:"mut",style:"font-size:12px",text:"From OpenStreetMap. Only add it if you like it and it is independent."}),
+    h("button",{class:"btn pri",type:"button",text:"➕ Add to our map",onclick:function(){
+      closeSheet();tempLL={lat:d.lat,lng:d.lng};prefill={name:d.name,cat:d.cat,ig:d.ig};showTemp();openAddForm();
+    }})
+  ]);
+}
+map.on("moveend",function(){clearTimeout(osmT);osmT=setTimeout(function(){drawOsm();osmLoad()},500)});
 
 /* ---------- find the good stuff ---------- */
 $("findBtn").addEventListener("click",function(){
@@ -784,6 +856,7 @@ function openAddForm(){
     thumbs.replaceChildren.apply(thumbs,picked.map(function(f){return h("img",{src:URL.createObjectURL(f),alt:""})}));
   });
   if(picked.length)thumbs.replaceChildren.apply(thumbs,picked.map(function(f){return h("img",{src:URL.createObjectURL(f),alt:""})}));
+  if(prefill){name.value=prefill.name;cat.value=prefill.cat;paintCat();ind.checked=true;if(prefill.ig){var m0=cleanIg(prefill.ig);if(m0)ig.value=m0}prefill=null}
   var msg=h("p",{class:"mut"});
   var go=h("button",{class:"btn pri",type:"button",text:isAdmin?"Add place":"Send for approval"});
   go.addEventListener("click",function(){
