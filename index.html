@@ -522,8 +522,16 @@ function osmKind(t){
 }
 function osmFetch(b){
   var q='[out:json][timeout:20];(nw["shop"]["name"]('+b+');nw["amenity"~"^(cafe|restaurant|pub|bar|fast_food|ice_cream|place_of_worship)$"]["name"]('+b+'););out center 500;';
-  function go(url){return fetch(url,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}}).then(function(r){if(!r.ok)throw new Error("osm "+r.status);return r.json()})}
-  return go("https://overpass-api.de/api/interpreter").catch(function(){return go("https://overpass.kumi.systems/api/interpreter")});
+  function go(url){
+    var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},20000);
+    return fetch(url,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ac.signal})
+      .then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("server "+r.status);return r.json()});
+  }
+  var urls=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+  return new Promise(function(res,rej){
+    var left=urls.length,last=null,done=false;
+    urls.forEach(function(u){go(u).then(function(j){if(!done){done=true;res(j)}}).catch(function(e){last=e;if(--left===0&&!done)rej(new Error(e&&e.name==="AbortError"?"took too long":(e&&e.message)||"failed"))})});
+  });
 }
 function osmNear(la,lo,nm){
   nm=nm.toLowerCase();
