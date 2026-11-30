@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Village Map">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Alfa+Slab+One&family=Shrikhand&family=Caprasimo&family=Rye&family=Bebas+Neue&family=Caveat+Brush&family=Young+Serif&family=Abril+Fatface&family=Bevan&family=Ultra&family=Titan+One&family=Rammetto+One&family=Chango&family=Courier+Prime:wght@400;700&family=Fredoka:wght@500;600&family=Kalam:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Alfa+Slab+One&family=Shrikhand&family=Caprasimo&family=Rye&family=Bebas+Neue&family=Caveat+Brush&family=Young+Serif&family=Abril+Fatface&family=Bevan&family=Ultra&family=Titan+One&family=Rammetto+One&family=Chango&family=Courier+Prime:wght@400;700&family=Fredoka:wght@500;600&family=Kalam:wght@700&family=Fraunces:wght@700;900&family=DM+Serif+Display&family=Playfair+Display:wght@700&family=Gloock&family=Pacifico&family=Lobster&family=Bowlby+One&family=Bagel+Fat+One&family=Yeseva+One&family=Merienda:wght@700&family=Space+Mono:wght@400;700&family=DM+Mono:wght@400;500&family=Special+Elite&family=Nunito:wght@600;700&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--kraft:#d8b283;--ink:#2a1810;--cream:#fff2d8;--paper:#fff2d8;--accent:#d6402b;--line:#2a1810;--mut:#6a4636;--pink:#e2457f}
@@ -215,16 +215,23 @@ layout();
 /* ---------- map ---------- */
 var STYLE_URL="https://tiles.openfreemap.org/styles/positron";
 /* ---------- looks: titles, place-name fonts, colours (temporary trial picker) ---------- */
-var TITLES=[["Alfa Slab One","'Alfa Slab One'"],["Shrikhand","Shrikhand"],["Rye (original)","Rye"],["Abril Fatface","'Abril Fatface'"],["Bevan","Bevan"],["Ultra","Ultra"],["Titan One","'Titan One'"],["Rammetto One","'Rammetto One'"],["Chango","Chango"]];
-var NAMEF=[["Shrikhand","Shrikhand"],["Caprasimo","Caprasimo"],["Alfa Slab One","'Alfa Slab One'"],["Young Serif","'Young Serif'"],["Bebas Neue","'Bebas Neue'"],["Caveat Brush","'Caveat Brush'"],["Courier Prime","'Courier Prime'"]];
-var TEXTF=[["DM Sans (before)","'DM Sans'"],["Courier Prime","'Courier Prime'"],["Fredoka","Fredoka"],["Kalam","Kalam"]];
+var TITLES=[["Alfa Slab One","'Alfa Slab One'"],["Shrikhand","Shrikhand"],["Rye (original)","Rye"],["Abril Fatface","'Abril Fatface'"],["Bevan","Bevan"],["Ultra","Ultra"],["Titan One","'Titan One'"],["Rammetto One","'Rammetto One'"],["Chango","Chango"],["Fraunces","Fraunces"],["DM Serif Display","'DM Serif Display'"],["Gloock","Gloock"],["Pacifico","Pacifico"],["Lobster","Lobster"],["Bowlby One","'Bowlby One'"],["Bagel Fat One","'Bagel Fat One'"],["Yeseva One","'Yeseva One'"]];
+var NAMEF=[["Shrikhand","Shrikhand"],["Caprasimo","Caprasimo"],["Alfa Slab One","'Alfa Slab One'"],["Young Serif","'Young Serif'"],["Bebas Neue","'Bebas Neue'"],["Caveat Brush","'Caveat Brush'"],["Courier Prime","'Courier Prime'"],["Fraunces","Fraunces"],["DM Serif Display","'DM Serif Display'"],["Playfair Display","'Playfair Display'"],["Pacifico","Pacifico"],["Lobster","Lobster"],["Merienda","Merienda"],["Gloock","Gloock"],["Yeseva One","'Yeseva One'"]];
+var TEXTF=[["DM Sans (before)","'DM Sans'"],["Courier Prime","'Courier Prime'"],["Fredoka","Fredoka"],["Kalam","Kalam"],["Space Mono","'Space Mono'"],["DM Mono","'DM Mono'"],["Special Elite","'Special Elite'"],["Nunito","Nunito"],["Patrick Hand","'Patrick Hand'"]];
 var PALS=[
  {n:"Kraft & Berry (now)",kraft:"#d8b283",ink:"#2a1810",cream:"#fff2d8",accent:"#d6402b",sun:"#ee7aa3",sun2:"#f6a9c4",land:"#ead3a6",water:"#e2457f",park:"#6aa062",bld:"#e8b99a",road:"#fff6e2",casing:"#c9482f",rn:"#a81f55"},
+ {n:"Terracotta Sky",kraft:"#e9b99a",ink:"#4a2330",cream:"#fff1e3",accent:"#cf5a3c",sun:"#f2a65a",sun2:"#f7c79a",land:"#f4d7bd",water:"#5aa5c8",park:"#86b07a",bld:"#e8a98a",road:"#fff4e8",casing:"#cf5a3c",rn:"#b04a3a"},
+ {n:"Blossom",kraft:"#f4c6d1",ink:"#4a2640",cream:"#fff5f0",accent:"#d9467a",sun:"#ffd166",sun2:"#ffe29a",land:"#fbe5d6",water:"#6aa7d8",park:"#9cc58a",bld:"#f3c3b6",road:"#fffaf5",casing:"#d96a8a",rn:"#c23b72"},
+ {n:"Peach & Sage",kraft:"#f2c9a8",ink:"#3b2a2f",cream:"#fff4ea",accent:"#d9735a",sun:"#9bb88a",sun2:"#c8d9b5",land:"#f6dfc8",water:"#7fb4c9",park:"#8fbf84",bld:"#eab7a0",road:"#fff7ee",casing:"#d9735a",rn:"#b3503f"},
+ {n:"Raspberry Cream",kraft:"#f0c2c8",ink:"#4b1a30",cream:"#fff3ee",accent:"#c2185b",sun:"#f48fb1",sun2:"#f8bbd0",land:"#f9dfd8",water:"#d94f86",park:"#86b27c",bld:"#efb3a6",road:"#fff8f3",casing:"#c2185b",rn:"#9c1650"},
+ {n:"Sunset Gold",kraft:"#efc79a",ink:"#4a2a1c",cream:"#fff2dc",accent:"#c9542e",sun:"#f0a030",sun2:"#f6c978",land:"#f5dbb4",water:"#4f9ab5",park:"#8cab6c",bld:"#e5a98a",road:"#fff6e6",casing:"#c9542e",rn:"#a64426"},
+ {n:"Cherry & Cream",kraft:"#f3d9c8",ink:"#5a1427",cream:"#fff7f0",accent:"#c62840",sun:"#f26b7a",sun2:"#f8a5ae",land:"#f8e6d9",water:"#7aa9cf",park:"#92b87a",bld:"#efb9a8",road:"#fffaf5",casing:"#c62840",rn:"#9e1f35"},
+ {n:"Lavender Fields",kraft:"#d9cdea",ink:"#35244f",cream:"#faf5ff",accent:"#8e5bb5",sun:"#f2b84b",sun2:"#f7d58f",land:"#ece3f3",water:"#6f9fd0",park:"#9ec58c",bld:"#e5c3d3",road:"#fffaff",casing:"#8e5bb5",rn:"#6a3d92"},
+ {n:"Pistachio & Rose",kraft:"#cfe0bb",ink:"#3d2a2a",cream:"#fbf8ea",accent:"#d8577a",sun:"#f29cb4",sun2:"#f8c5d3",land:"#e7eed2",water:"#6fb2c1",park:"#7db36b",bld:"#f0c4b8",road:"#fffdf2",casing:"#d8577a",rn:"#b23f62"},
+ {n:"Marigold & Navy",kraft:"#f4cf74",ink:"#1e2f54",cream:"#fff6da",accent:"#e5702a",sun:"#3b5bb5",sun2:"#8fa4dd",land:"#f8e49a",water:"#3b5bb5",park:"#86b26a",bld:"#f0c27a",road:"#fffbe8",casing:"#e5702a",rn:"#1e2f54"},
  {n:"Seaside",kraft:"#f2d9a8",ink:"#163a5a",cream:"#fff6e2",accent:"#e2573b",sun:"#ff8a65",sun2:"#ffb59c",land:"#f6e7c1",water:"#2e8fb8",park:"#7fb77e",bld:"#f2c9a0",road:"#fffaf0",casing:"#e2765a",rn:"#1f6f8f"},
  {n:"Orchard",kraft:"#cfd9a0",ink:"#23402a",cream:"#fbf7de",accent:"#d9542c",sun:"#f4b942",sun2:"#f8d58a",land:"#e8edc3",water:"#4f9fb0",park:"#77b255",bld:"#e2d3a0",road:"#fffdf0",casing:"#8a9a4a",rn:"#2f6b3a"},
  {n:"Plum & Mustard",kraft:"#e8c06b",ink:"#3b1f4a",cream:"#fff3d6",accent:"#7a3b9c",sun:"#d9468f",sun2:"#ef8fba",land:"#f3dfa6",water:"#8b4fa8",park:"#9bb35a",bld:"#efc58a",road:"#fff6dc",casing:"#b5651d",rn:"#6a2c82"},
- {n:"Terracotta Sky",kraft:"#e9b99a",ink:"#4a2330",cream:"#fff1e3",accent:"#cf5a3c",sun:"#f2a65a",sun2:"#f7c79a",land:"#f4d7bd",water:"#5aa5c8",park:"#86b07a",bld:"#e8a98a",road:"#fff4e8",casing:"#cf5a3c",rn:"#b04a3a"},
- {n:"Blossom",kraft:"#f4c6d1",ink:"#4a2640",cream:"#fff5f0",accent:"#d9467a",sun:"#ffd166",sun2:"#ffe29a",land:"#fbe5d6",water:"#6aa7d8",park:"#9cc58a",bld:"#f3c3b6",road:"#fffaf5",casing:"#d96a8a",rn:"#c23b72"},
  {n:"Lemon & Teal",kraft:"#f3e08a",ink:"#0f4c5c",cream:"#fffbe6",accent:"#e36414",sun:"#2a9d8f",sun2:"#7fcdc3",land:"#f8edb5",water:"#2a9d8f",park:"#8ac26b",bld:"#f1cf8a",road:"#fffdf2",casing:"#e36414",rn:"#0f4c5c"}
 ];
 var QS={};try{var _u=new URLSearchParams(location.search);["t","m","p","f"].forEach(function(k){QS[k]=parseInt(_u.get(k),10)||(k==="f"?2:1)})}catch(e){QS={t:1,m:1,p:1,f:2}}
