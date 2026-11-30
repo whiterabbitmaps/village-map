@@ -534,8 +534,8 @@ function osmNear(la,lo,nm){
 }
 function osmLoad(){
   if(!osmOn||!isAdmin||map.getZoom()<15.5)return;
-  var bd=map.getBounds(),r=function(x){return Math.round(x*200)/200};
-  var key=[r(bd.getSouth()),r(bd.getWest()),r(bd.getNorth()),r(bd.getEast())].join(",");
+  var bd=map.getBounds(),fl=function(x){return (Math.floor(x*200)-1)/200},ce=function(x){return (Math.ceil(x*200)+1)/200};
+  var key=[fl(bd.getSouth()),fl(bd.getWest()),ce(bd.getNorth()),ce(bd.getEast())].join(",");
   if(osmCache[key])return;osmCache[key]=1;
   toast("Looking for places nearby…");
   osmFetch(key).then(function(j){
@@ -547,7 +547,7 @@ function osmLoad(){
       osmDots[e.type+e.id]={id:e.type+e.id,name:t.name,lat:la,lng:lo,kind:k||"shop",cat:OSM_CAT[k]||"other",ig:t["contact:instagram"]||t.instagram||""};
     });
     drawOsm();
-    toast("OpenStreetMap sent "+(j.elements||[]).length+" places, showing "+osmMk.length+" new dots.");
+    toast("OpenStreetMap sent "+(j.elements||[]).length+" places, showing "+osmMk.length+" new dots."+(j.remark?" Note: "+j.remark:""));
   }).catch(function(e){delete osmCache[key];toast("Couldn't load unreviewed places: "+(e&&e.message?e.message:"unknown"))});
 }
 var osmMk=[];
