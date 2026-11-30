@@ -537,7 +537,9 @@ function osmLoad(){
   var bd=map.getBounds(),r=function(x){return Math.round(x*200)/200};
   var key=[r(bd.getSouth()),r(bd.getWest()),r(bd.getNorth()),r(bd.getEast())].join(",");
   if(osmCache[key])return;osmCache[key]=1;
+  toast("Looking for places nearby…");
   osmFetch(key).then(function(j){
+    var shown0=Object.keys(osmDots).length;
     (j.elements||[]).forEach(function(e){
       var t=e.tags||{},la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);
       if(!t.name||la==null||lo==null||t.brand||t["brand:wikidata"])return;
@@ -545,7 +547,8 @@ function osmLoad(){
       osmDots[e.type+e.id]={id:e.type+e.id,name:t.name,lat:la,lng:lo,kind:k||"shop",cat:OSM_CAT[k]||"other",ig:t["contact:instagram"]||t.instagram||""};
     });
     drawOsm();
-  }).catch(function(){delete osmCache[key];toast("Couldn't load unreviewed places. Try again in a moment.")});
+    toast("OpenStreetMap sent "+(j.elements||[]).length+" places, showing "+osmMk.length+" new dots.");
+  }).catch(function(e){delete osmCache[key];toast("Couldn't load unreviewed places: "+(e&&e.message?e.message:"unknown"))});
 }
 var osmMk=[];
 function drawOsm(){
